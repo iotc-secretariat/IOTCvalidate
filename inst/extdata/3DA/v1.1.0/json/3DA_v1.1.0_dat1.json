@@ -1,0 +1,447 @@
+{
+    "name": "3da_dat1_validator",
+    "urn": "urn:iotc:3da:dat1",
+    "title": "3DA dat1 Validator",
+    "type": "series",
+    "column_specs": [
+        {
+            "name": "vessel_IOTC_number",
+            "urn": "urn:iotc:vessel_IOTC_number",
+            "aliases": null,
+            "required": true,
+            "dimension": true,
+            "rules": [
+                {
+                    "vrule": "codelist",
+                    "args": {
+                        "ref_data_url": "data/3DA/v1.0.0/codelists/active_vessels_2024.csv",
+                        "ref_data_column": "iotc_vessel_number"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "vessel_name",
+            "urn": "urn:iotc:vessel_name",
+            "aliases": null,
+            "required": true,
+            "dimension": true,
+            "rules": [
+                {
+                    "vrule": "codelist",
+                    "args": {
+                        "ref_data_url": "data/3DA/v1.0.0/codelists/active_vessels_2024.csv",
+                        "ref_data_column": "vessel_name"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "vessel_type",
+            "urn": "urn:iotc:vessel_type",
+            "aliases": null,
+            "required": true,
+            "dimension": true,
+            "rules": [
+                {
+                    "vrule": "codelist_R",
+                    "args": {
+                        "ref_package": "iotc.data.reference.codelists",
+                        "ref_data": "VESSEL_TYPES$CODE"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "day_of_month",
+            "urn": "urn:iotc:day_of_month",
+            "aliases": null,
+            "required": true,
+            "dimension": true,
+            "rules": [
+                {
+                    "vrule": "range",
+                    "args": {
+                        "minValue": 1,
+                        "maxValue": 31
+                    }
+                }
+            ]
+        },
+        {
+            "name": "date_time",
+            "urn": "urn:iotc:date_time",
+            "aliases": null,
+            "required": true,
+            "dimension": true,
+            "rules": []
+        },
+        {
+            "name": "latitude",
+            "urn": "urn:iotc:latitude",
+            "aliases": [
+                "LAT"
+            ],
+            "required": true,
+            "dimension": true,
+            "rules": [
+                {
+                    "vrule": "coordinates",
+                    "args": {
+                        "coordinate_type": "latitude"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "longitude",
+            "urn": "urn:iotc:longitude",
+            "aliases": [
+                "LON"
+            ],
+            "required": true,
+            "dimension": true,
+            "rules": [
+                {
+                    "vrule": "coordinates",
+                    "args": {
+                        "coordinate_type": "longitude"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "buoy_present",
+            "urn": "urn:iotc:buoy_present",
+            "aliases": null,
+            "required": true,
+            "dimension": true,
+            "rules": [
+                {
+                    "vrule": "codelist_R",
+                    "args": {
+                        "ref_package": "iotc.data.reference.codelists",
+                        "ref_data": "with(LOGICAL_RESPONSES, CODE[!CODE %in% c('NAV', 'UNK')])"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "buoy_id",
+            "urn": "urn:iotc:buoy_id",
+            "aliases": null,
+            "required": false,
+            "dimension": true,
+            "rules": []
+        },
+        {
+            "name": "buoy_position",
+            "urn": "urn:iotc:buoy_position",
+            "aliases": null,
+            "required": true,
+            "dimension": true,
+            "rules": [
+                {
+                    "vrule": "codelist_R",
+                    "args": {
+                        "ref_package": "iotc.data.reference.codelists",
+                        "ref_data": "with(LOGICAL_RESPONSES, CODE[!CODE %in% c('NAV', 'UNK')])"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "buoy_activity",
+            "urn": "urn:iotc:buoy_activity",
+            "aliases": null,
+            "required": false,
+            "dimension": true,
+            "rules": [
+                {
+                    "vrule": "codelist_R",
+                    "args": {
+                        "ref_package": "iotc.data.reference.codelists",
+                        "ref_data": "BUOY_ACTIVITY_TYPES$CODE"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "df_id",
+            "urn": "urn:iotc:df_id",
+            "aliases": null,
+            "required": false,
+            "dimension": true,
+            "rules": [
+                {
+                    "vrule": "character",
+                    "args": {}
+                }
+            ]
+        },
+        {
+            "name": "df_type",
+            "urn": "urn:iotc:df_type",
+            "aliases": null,
+            "required": false,
+            "dimension": true,
+            "rules": [
+                {
+                    "vrule": "codelist_R",
+                    "args": {
+                        "ref_package": "iotc.data.reference.codelists",
+                        "ref_data": "DFOB_TYPES$CODE"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "df_activity",
+            "urn": "urn:iotc:df_activity",
+            "aliases": null,
+            "required": false,
+            "dimension": true,
+            "rules": [
+                {
+                    "vrule": "codelist_R",
+                    "args": {
+                        "ref_package": "iotc.data.reference.codelists",
+                        "ref_data": "DFOB_ACTIVITY_TYPES$CODE"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "df_raft_plastic",
+            "urn": "urn:iotc:df_raft_plastic",
+            "aliases": null,
+            "required": false,
+            "dimension": true,
+            "rules": [
+                {
+                    "vrule": "codelist_R",
+                    "args": {
+                        "ref_package": "iotc.data.reference.codelists",
+                        "ref_data": "with(LOGICAL_RESPONSES, CODE[!CODE %in% c('NAV')])"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "df_raft_metal",
+            "urn": "urn:iotc:df_raft_metal",
+            "aliases": null,
+            "required": false,
+            "dimension": true,
+            "rules": [
+                {
+                    "vrule": "codelist_R",
+                    "args": {
+                        "ref_package": "iotc.data.reference.codelists",
+                        "ref_data": "with(LOGICAL_RESPONSES, CODE[!CODE %in% c('NAV')])"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "df_raft_length",
+            "urn": "urn:iotc:df_raft_length",
+            "aliases": null,
+            "required": false,
+            "dimension": true,
+            "rules": [
+                {
+                    "vrule": "min",
+                    "args": {
+                        "na_allowed": false,
+                        "minValue": 100
+                    }
+                },
+                {
+                    "vrule": "max",
+                    "args": {
+                        "na_allowed": false,
+                        "maxValue": 2000
+                    }
+                }
+            ]
+        },
+        {
+            "name": "df_raft_width",
+            "urn": "urn:iotc:df_raft_width",
+            "aliases": null,
+            "required": false,
+            "dimension": true,
+            "rules": [
+                {
+                    "vrule": "min",
+                    "args": {
+                        "na_allowed": false,
+                        "minValue": 100
+                    }
+                },
+                {
+                    "vrule": "max",
+                    "args": {
+                        "na_allowed": false,
+                        "maxValue": 2000
+                    }
+                }
+            ]
+        },
+        {
+            "name": "df_raft_height",
+            "urn": "urn:iotc:df_raft_height",
+            "aliases": null,
+            "required": false,
+            "dimension": true,
+            "rules": [
+                {
+                    "vrule": "min",
+                    "args": {
+                        "na_allowed": false,
+                        "minValue": 100
+                    }
+                },
+                {
+                    "vrule": "max",
+                    "args": {
+                        "na_allowed": false,
+                        "maxValue": 2000
+                    }
+                }
+            ]
+        },
+        {
+            "name": "df_raft_mesh",
+            "urn": "urn:iotc:df_raft_mesh",
+            "aliases": null,
+            "required": false,
+            "dimension": true,
+            "rules": [
+                {
+                    "vrule": "codelist_raw",
+                    "args": {
+                        "codelist":  ["<7cm", ">7cm", "Nap"]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "df_tail_plastic",
+            "urn": "urn:iotc:df_tail_plastic",
+            "aliases": null,
+            "required": false,
+            "dimension": true,
+            "rules": [
+                {
+                    "vrule": "codelist_R",
+                    "args": {
+                        "ref_package": "iotc.data.reference.codelists",
+                        "ref_data": "with(LOGICAL_RESPONSES, CODE[!CODE %in% c('NAV')])"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "df_tail_metal",
+            "urn": "urn:iotc:df_tail_metal",
+            "aliases": null,
+            "required": false,
+            "dimension": true,
+            "rules": [
+                {
+                    "vrule": "codelist_R",
+                    "args": {
+                        "ref_package": "iotc.data.reference.codelists",
+                        "ref_data": "with(LOGICAL_RESPONSES, CODE[!CODE %in% c('NAV')])"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "df_tail_length",
+            "urn": "urn:iotc:df_tail_length",
+            "aliases": null,
+            "required": false,
+            "dimension": true,
+            "rules": [
+                {
+                    "vrule": "min",
+                    "args": {
+                        "na_allowed": false,
+                        "minValue": 100
+                    }
+                },
+                {
+                    "vrule": "max",
+                    "args": {
+                        "na_allowed": false,
+                        "maxValue": 2000
+                    }
+                }
+            ]
+        },
+        {
+            "name": "df_tail_width",
+            "urn": "urn:iotc:df_tail_width",
+            "aliases": null,
+            "required": false,
+            "dimension": true,
+            "rules": [
+                {
+                    "vrule": "min",
+                    "args": {
+                        "na_allowed": false,
+                        "minValue": 100
+                    }
+                },
+                {
+                    "vrule": "max",
+                    "args": {
+                        "na_allowed": false,
+                        "maxValue": 2000
+                    }
+                }
+            ]
+        },
+        {
+            "name": "df_tail_height",
+            "urn": "urn:iotc:df_tail_height",
+            "aliases": null,
+            "required": false,
+            "dimension": true,
+            "rules": [
+                {
+                    "vrule": "min",
+                    "args": {
+                        "na_allowed": false,
+                        "minValue": 100
+                    }
+                },
+                {
+                    "vrule": "max",
+                    "args": {
+                        "na_allowed": false,
+                        "maxValue": 2000
+                    }
+                }
+            ]
+        },
+        {
+            "name": "df_tail_mesh",
+            "urn": "urn:iotc:df_tail_mesh",
+            "aliases": null,
+            "required": false,
+            "dimension": true,
+            "rules": [
+                {
+                    "vrule": "codelist_raw",
+                    "args": {
+                        "codelist":  ["<7cm", ">7cm", "Nap"]
+                    }
+                }
+            ]
+        }
+    ]
+}

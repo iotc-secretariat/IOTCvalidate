@@ -1,0 +1,83 @@
+---
+title: "Validating IOTC Form 3DA"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Validating IOTC Form 3DA}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+## Overview
+
+`iotcFormValidator` validates IOTC statistical reporting forms before
+submission. The current alpha release supports Form 3DA versions 1.0.0 and
+1.1.0. It checks metadata, fixed data fields, dynamic catch columns and
+contextual relationships, and returns all findings in a single result object.
+
+## Validate a workbook
+
+Load the package and provide the path to a completed Form 3DA workbook:
+
+```{r validate, eval=FALSE}
+library(iotcFormValidator)
+
+result <- validate_form_3DA(
+  file = "path/to/Form-3DA.xlsx",
+  version = "current",
+  plot = FALSE
+)
+```
+
+`version = "current"` requires the workbook to use the current supported form
+version. To validate an older workbook explicitly, use `version = "1.0.0"`.
+
+## Inspect the result
+
+The result contains an overall validity flag, counts by severity and the
+detailed findings:
+
+```{r inspect, eval=FALSE}
+result$valid
+result$summary
+result$findings
+```
+
+A workbook is valid when it contains no findings with severity `ERROR`.
+Warnings and notes remain available for review but do not make the workbook
+invalid.
+
+Each finding identifies the rule, affected field and, where available, the
+Excel sheet, row and cell requiring attention:
+
+```{r errors, eval=FALSE}
+result$findings[type == "ERROR"]
+```
+
+## Create an HTML report
+
+For small validation results, write a single-page report:
+
+```{r report, eval=FALSE}
+validation_report(
+  result,
+  output_file = "validation_report.html"
+)
+```
+
+For submissions containing many findings, use the split report. It creates a
+summary page and a linked details page with separate tabs for each rule:
+
+```{r split-report, eval=FALSE}
+validation_report_split(
+  result,
+  output_file = "validation_report.html",
+  detail_file = "validation_report_findings.html"
+)
+```
+
+Both reports are self-contained local HTML files and can be opened in an
+ordinary web browser.

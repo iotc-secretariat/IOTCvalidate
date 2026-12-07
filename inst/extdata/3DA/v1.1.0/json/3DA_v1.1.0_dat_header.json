@@ -1,0 +1,72 @@
+{
+    "name": "3da_datHeader_validator",
+    "urn": "NO IDEA",
+    "title": "3DA Validator",
+    "type": "series",
+    "column_specs": [
+    {
+        "name": "spp",
+        "urn": "urn:iotc:Species",
+        "aliases": null,
+        "required": true,
+        "dimension": true,
+        "rules":[
+            {
+                "vrule": "codelist_R",
+                "args": {
+                    "ref_package": "iotc.data.reference.codelists",
+                    "ref_data": "SPECIES$CODE"
+                }
+            }   
+        ]
+    },
+    {
+        "name": "fate",
+        "urn": "urn:iotc:Fate_animal",
+        "aliases": null,
+        "required": true,
+        "dimension": true,
+        "rules":[
+            {
+                "vrule": "codelist_R",
+                "args": {
+                    "ref_package": "iotc.data.reference.codelists",
+                    "ref_data": "FATE_TYPES$CODE"
+                }
+            }   
+        ]
+    },
+    {
+        "name": "raising",
+        "urn": "urn:iotc:catch_data_raising",
+        "aliases": null,
+        "required": true,
+        "dimension": true,
+        "rules":[
+            {
+                "vrule": "codelist_R",
+                "args": {
+                    "ref_package": "iotc.data.reference.codelists",
+                    "ref_data": "DATA_RAISINGS$CODE"
+                }
+            }   
+        ]
+    },
+    {
+        "name": "unit",
+        "urn": "urn:iotc:catch_data_raising",
+        "aliases": null,
+        "required": true,
+        "dimension": true,
+        "rules":[
+            {
+                "vrule": "codelist_R",
+                "args": {
+                    "ref_package": "iotc.data.reference.codelists",
+                    "ref_data": "CATCH_UNITS$CODE"
+                }
+            }   
+        ]
+    }
+    ]
+}

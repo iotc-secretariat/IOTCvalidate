@@ -1,0 +1,159 @@
+{
+  "name": "3da_metadata_validator",
+  "urn": "urn:iotc:3da:metadata",
+  "title": "3DA Metadata Validator",
+  "type": "series",
+  "column_specs": [
+    {
+      "name": "LO_full_name",
+      "urn": "urn:iotc:LO_full_name",
+      "aliases": null,
+      "required": false,
+      "dimension": true,
+      "rules": [
+        {
+          "vrule": "character",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "name": "LO_email",
+      "urn": "urn:iotc:LO_email",
+      "aliases": null,
+      "required": false,
+      "dimension": true,
+      "rules": [
+        {
+          "vrule": "character",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "name": "org_name",
+      "urn": "urn:iotc:org_name",
+      "aliases": null,
+      "required": false,
+      "dimension": true,
+      "rules": [
+        {
+          "vrule": "character",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "name": "org_email",
+      "urn": "urn:iotc:org_email",
+      "aliases": null,
+      "required": false,
+      "dimension": true,
+      "rules": [
+        {
+          "vrule": "character",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "name": "finalisation_date",
+      "urn": "urn:iotc:finalisation_date",
+      "aliases": null,
+      "required": true,
+      "dimension": true,
+      "rules":[
+        {
+          "vrule": "date_min",
+          "args": {
+            "minValue": "2020-01-01"
+          }
+        },
+        {
+          "vrule": "date_max",
+          "args": {
+            "maxValue": "2026-12-31"
+          }
+        }
+      ]
+    },
+    {
+      "name": "submission_date",
+      "urn": "urn:iotc:submission_date",
+      "aliases": null,
+      "required": true,
+      "dimension": true,
+      "rules": [
+        {
+          "vrule": "date_min",
+          "args": {
+            "minValue": "2020-01-01"
+          }
+        },
+        {
+          "vrule": "date_max",
+          "args": {
+            "maxValue": "2026-12-31"
+          }
+        }
+      ]
+    },
+    {
+      "name": "reporting_year",
+      "urn": "urn:iotc:reporting_year",
+      "aliases": null,
+      "required": true,
+      "dimension": true,
+      "rules": [
+        {
+          "vrule": "year",
+          "args":{}
+        }
+      ]
+    },
+    {
+      "name": "reporting_month",
+      "urn": "urn:iotc:reporting_month",
+      "aliases": null,
+      "required": true,
+      "dimension": true,
+      "rules": [
+        {
+          "vrule": "raw_codelist",
+          "args": {
+            "ref_values": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+          }
+        }
+      ]
+    },
+    {
+      "name": "reporting_entity",
+      "urn": "urn:iotc:reporting_entity",
+      "aliases": null,
+      "required": true,
+      "dimension": true,
+      "rules": [
+        {
+          "vrule": "character",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "name": "flag_state",
+      "urn": "urn:iotc:flag_state",
+      "aliases": null,
+      "required": true,
+      "dimension": true,
+      "rules": [
+        {
+          "vrule": "codelist_R",
+          "args": {
+            "ref_package": "iotc.data.reference.codelists",
+            "ref_data":"CPC_TO_FLAGS$FLAG_CODE"
+          }
+        }
+      ]
+    }
+  ]
+}

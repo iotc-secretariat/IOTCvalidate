@@ -1,0 +1,13 @@
+field,cell
+form,D4
+version,G4
+LO_full_name,D9
+LO_email,D10
+org_name,G9
+org_email,G10
+finalisation_date,D12
+submission_date,D13
+reporting_year,D18
+reporting_entity,D19
+flag_state,D20
+type_of_data,D25

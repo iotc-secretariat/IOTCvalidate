@@ -1,0 +1,28 @@
+Package: iotcFormValidator
+Title: Validate IOTC Statistical Reporting Forms
+Version: 0.0.0.9000
+Authors@R: 
+    person("Christoph", "Konrad", , "christoph.konrad@fao.org", role = c("aut", "cre"))
+Description: Validates statistical reporting forms submitted to the Indian Ocean Tuna Commission (IOTC). Checks the form type and template version, validates metadata and reported data against version-specific rules and IOTC reference codelists, and identifies issues for correction before submission.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 8.0.0
+Depends:
+    R (>= 4.1.0),
+    data.table,
+    iotc.data.reference.codelists,
+    openxlsx2,
+    sf,
+    ggplot2,
+    maps,
+    jsonlite,
+    vrule
+Imports:
+    htmltools
+Suggests:
+    knitr,
+    rmarkdown
+VignetteBuilder: knitr
+Remotes:
+    github::fdiwg/vrule
