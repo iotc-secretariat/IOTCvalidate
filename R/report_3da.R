@@ -1,6 +1,7 @@
 # Preserve field identifiers and numeric coordinates in the validation result.
 format_3da_details <- function(details, version) {
   field <- details$field_label
+  field[which(details$rule_id == "Data/CTX_SPEED_01")] <- "Implied vessel speed (knots)"
   known <- !is.na(field)
   label <- gsub("_", " ", field, fixed = TRUE)
   label <- sub("^LO ", "Liaison officer ", label)
@@ -75,7 +76,7 @@ write_3da_report <- function(result, directory) {
     "No populated catch columns found." else
     sprintf("Catch columns: %d. Rows 4-7 contain codes. Quantities start at row 8.", length(cols))
   scope <- paste("Scope: Metadata and Data.", scope,
-                 "Vessel register and cross-field checks are excluded.")
+                 "Event dates are checked against the reporting period. Vessel register checks are excluded.")
   if (identical(result$status, "failed") && nrow(report$execution))
     scope <- paste(report$execution$message[[1L]], scope)
 
@@ -85,7 +86,8 @@ write_3da_report <- function(result, directory) {
     author = scope,
     stylesheet = file.path(root, "report", "3da.css"), standalone = TRUE
   )
-  add_report_pager(path, file.path(root, "report", "pagination.js"))
+  evidence <- write_speed_3da(result, directory, root)
+  add_report_pager(path, file.path(root, "report", "pagination.js"), evidence)
   fixes <- details[details$kind == "validation" &
                    details$severity %in% c("error", "warning"), , drop = FALSE]
   col <- excel_column(fixes$column)
@@ -102,7 +104,7 @@ write_3da_report <- function(result, directory) {
 
 # Standalone reports embed the data. Only rewrite the short closing fragment
 # so a large CSV is never read back into R or re-encoded.
-add_report_pager <- function(path, script) {
+add_report_pager <- function(path, script, evidence) {
   js <- readLines(script, warn = FALSE, encoding = "UTF-8")
   con <- file(path, "r+b")
   on.exit(close(con))
@@ -114,7 +116,10 @@ add_report_pager <- function(path, script) {
     warning("Report footer not recognised. Only the original pagination is available.")
     return(invisible(NULL))
   }
-  code <- paste(c("<script>", js, "</script>", ""), collapse = "\n")
+  code <- paste(c(evidence, "<script>", js,
+    "const speed = document.getElementById('speed-link');",
+    "if (speed) document.querySelector('#report-overview')?.append(speed);",
+    "</script>", ""), collapse = "\n")
   seek(con, offset + pos - 1L, rw = "write")
   writeBin(c(charToRaw(code), tail_bytes[pos:length(tail_bytes)]), con)
   invisible(NULL)

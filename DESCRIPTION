@@ -21,6 +21,7 @@ Imports:
     form.model (>= 0.14.0),
     form.validation (>= 0.14.0),
     iotc.data.reference.codelists,
+    jsonlite,
     sf,
     stats,
     utils

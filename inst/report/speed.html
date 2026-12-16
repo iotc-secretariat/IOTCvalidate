@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vessel speed | IOTC Form 3DA</title>
+<style>
+body{font:17px/1.45 Calibri,Arial,sans-serif;color:#183348;margin:2% 4%;border-top:5px solid #006c95;padding-top:1rem}
+a{color:#075b80}h1{margin:.5em 0 0}p{margin:.5em 0 1em}
+nav,footer{display:flex;flex-wrap:wrap;align-items:center;gap:.8em;margin:1em 0}
+button,input{font:inherit;padding:.3em .6em;border:1px solid #9bafb5;border-radius:4px}
+button:enabled{color:#075b80;cursor:pointer}section{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:.45em .6em;border-bottom:1px solid #dae4ea}
+th{background:#eaf2f7}td:first-child,th:first-child{text-align:left}
+tr:nth-child(even){background:#f6f9fb}tr.error td{background:#fff0ed;color:#8b2616}
+</style>
+<a href="index.html">&larr; Form 3DA</a>
+<h1>Vessel speed</h1>
+<!-- summary -->
+<p>Distance between consecutive usable positions of the same vessel, divided by elapsed UTC hours.
+Check both rows of a flagged leg. Equal timestamps have no calculated speed.</p>
+<nav><input id="search" type="search" aria-label="Search legs" placeholder="Vessel or row">
+<label><input type="checkbox" id="errors"> Errors only</label>
+<a href="speed.csv" download>Download all legs (CSV)</a></nav>
+<section><table><thead><tr><th>Vessel</th><th>From row</th><th>To row</th>
+<th>From UTC</th><th>To UTC</th><th>NM</th><th>Hours</th><th>Knots</th><th>Status</th>
+</tr></thead><tbody></tbody></table></section>
+<script>
+<!-- legs -->
+const body = document.querySelector('tbody'), search = document.querySelector('#search');
+const errors = document.querySelector('#errors'), size = 50, pagers = [];
+const flagged = r => ['Over limit','Time conflict'].includes(r[8]);
+let page = 0;
+for (const above of [true,false]) {
+  const n = document.createElement('footer');
+  n.innerHTML = '<button>Previous</button><span aria-live="polite"></span><button>Next</button>';
+  const [prev, label, next] = n.children;
+  prev.onclick = () => {page--; render()};
+  next.onclick = () => {page++; render()};
+  pagers.push({prev,label,next});
+  document.querySelector('section').insertAdjacentElement(above?'beforebegin':'afterend',n);
+}
+function render() {
+  const q=search.value.trim().toLowerCase();
+  const rows=legs.filter(r=>(!errors.checked||flagged(r))&&(!q||r[0].toLowerCase().includes(q)||r[1]==q||r[2]==q));
+  body.replaceChildren();
+  const start=page*size, end=Math.min(start+size,rows.length);
+  for(const r of rows.slice(start,end)){
+    const tr=body.insertRow();
+    if(flagged(r)) tr.className='error';
+    r.forEach((v,i)=>tr.insertCell().textContent=v==null?'--':i>=5&&i<=7?v.toFixed(3):v);
+  }
+  for(const p of pagers){
+    p.prev.disabled=!page;p.next.disabled=end>=rows.length;
+    p.label.textContent=rows.length?(start+1)+' - '+end+' of '+rows.length:'No matching legs';
+  }
+}
+search.oninput=errors.onchange=()=>{page=0;render()};
+render();
+</script></html>

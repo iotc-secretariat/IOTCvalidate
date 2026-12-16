@@ -1,0 +1,25 @@
+schema_version: 1.0.0
+rules_version: 1.0.0
+model:
+  id: iotc-3da-year-month
+  version: 1.0.0
+stages:
+  content:
+    Data/CTX_DATE_02:
+      severity: error
+      description: Check event dates against the reporting period in Metadata.
+      inputs:
+        reporting_year: Metadata.reporting_year
+        year: Data.year
+    Data/CTX_SPEED_01:
+      severity: error
+      description: Check implied speed between consecutive positions of each vessel.
+      max_speed_knots: 26
+      inputs:
+        vessel: Data.vessel_IOTC_number
+        latitude: Data.latitude
+        longitude: Data.longitude
+        year: Data.year
+        month: Data.month
+        day: Data.day_of_month
+        time: Data.utc_time

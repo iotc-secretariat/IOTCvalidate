@@ -30,7 +30,7 @@ for (variant in names(prefix)) {
   wb$add_data("Data", "ignore", dims = paste0(openxlsx2::int2col(last + 2L), 8))
   if (legacy) {
     loc <- paste0(openxlsx2::int2col(match("UTC time", header) + 1L), 8)
-    wb$add_data("Data", as.POSIXct("1900-01-01 08:00:00", tz = "UTC"), dims = loc)
+    wb$add_data("Data", rep(as.POSIXct("1900-01-01 08:00:00", tz = "UTC"), 5), dims = loc)
   }
   first <- last + 2L
   put <- function(j, values) {
@@ -42,6 +42,34 @@ for (variant in names(prefix)) {
   put(first + 2L, c("YFT", "RE", "NR", "KG", "NA"))
   put(first + 3L, c("YFT", "RE", "NR", "NA", NA_character_))
   put(53L, c(NA, NA, NA, NA, "abc"))
+  wb$add_data("Metadata", 2024, dims = "D18")
+  monthly <- variant %in% c("monthly", "vessel-utc", "vessel-datetime")
+  if (monthly) wb$add_data("Metadata", 2, dims = "G18")
+  target <- if (!legacy) "Date_Time" else if (variant == "year-month") "Year" else "Day of month"
+  letter <- openxlsx2::int2col(match(target, header) + 1L)
+  events <- switch(target,
+    Date_Time = c("2024-02-29T12:00Z", "2023-02-28T12:00Z", "bad",
+                  "2024-03-01T00:15+01:00", "2024-03-01T00:15Z"),
+    Year = c("2024", "2023", "bad", "2024", "2024"),
+    c("29", "30", "bad", "28", "32"))
+  wb$add_data("Data", matrix(events, ncol = 1), dims = paste0(letter, 8), col_names = FALSE)
+  # Out of order, one degree in one hour, followed by a simultaneous conflict.
+  put_event <- function(key, values) {
+    start <- paste0(openxlsx2::int2col(match(key, header) + 1L), 13)
+    wb$add_data("Data", matrix(values, ncol = 1), dims = start, col_names = FALSE)
+  }
+  if (startsWith(variant, "vessel-")) {
+    wb$add_data("Metadata", "TEST", dims = "G20")
+  } else put_event("Vessel IOTC number", rep("TEST", 3))
+  put_event("Latitude", c(0, 0, 0))
+  put_event("Longitude", c(1, 0, 2))
+  put_event("Day of month", c(8, 8, 8))
+  if (variant == "year-month") {
+    put_event("Year", rep(2024, 3))
+    put_event("Month", rep(2, 3))
+  }
+  if (legacy) put_event("UTC time", c("09:00", "08:00", "09:00")) else
+    put_event("Date_Time", paste0("2024-02-08T", c("09", "08", "09"), ":00Z"))
   file <- tempfile(fileext = ".xlsx")
   wb$save(file)
   x <- validate_3da(file, catch = FALSE)
@@ -54,6 +82,22 @@ for (variant in names(prefix)) {
   y <- validate_3da(file)
   stopifnot(y$complete, identical(y$metadata$catch_columns, c(first + 0:3, 53L)))
   fixes <- read.csv(file.path(dirname(y$report_path), "corrections.csv"))
+  expected_rows <- if (variant == "vessel-datetime") c(9L, 12L) else 9L
+  for (result in list(x, y)) {
+    stopifnot(identical(result$speed$status, c("Over limit", "Time conflict")),
+              result$speed$from_row[1] == 14, result$speed$to_row[1] == 13,
+              abs(result$speed$speed_knots[1] - 60) < 0.2,
+              is.na(result$speed$speed_knots[2]),
+              sum(result$findings$rule_id == "Data/CTX_SPEED_01") == 2,
+              file.exists(file.path(dirname(result$report_path), "speed.html")))
+    check <- result$execution$rule_id == "Data/CTX_DATE_02"
+    findings <- subset(result$findings, rule_id == "Data/CTX_DATE_02")
+    stopifnot(sum(check) == 1, result$execution$status[check] == "completed",
+              identical(as.integer(findings$row), expected_rows),
+              all(findings$severity == "error"))
+  }
+  stopifnot(all(paste0("Data!", letter, expected_rows) %in%
+                fixes$cell[fixes$rule_id == "Data/CTX_DATE_02"]))
   addresses <- function(j) paste0("Data!", openxlsx2::int2col(j), 4:8)
   stopifnot(!any(addresses(first) %in% fixes$cell),
             all(addresses(first + 1L) %in% fixes$cell),

@@ -53,6 +53,12 @@ prepare_3da <- function(wb, model, width) {
 #' columns use rows 4 to 7 for species, fate, raising and unit codes.
 #' Amounts from row 8 are optional non-negative numbers. Blank quantities
 #' and the text "NA" are treated as missing, distinct from zero.
+#' Event timestamps are compared in UTC with the reporting year and, where
+#' present, month. Separate event years are compared with Metadata!D18.
+#' Day-only layouts check that the day exists in the reporting month.
+#' Consecutive usable positions per vessel are checked in UTC. Speeds over
+#' 26 knots and conflicting simultaneous positions are errors. The speed
+#' table includes passing legs. Invalid inputs cannot form a leg.
 #' @param path Path to a completed Excel workbook.
 #' @param report Write an offline HTML report and corrections CSV by default.
 #' @param directory Optional new or empty folder. Defaults to a unique folder
@@ -68,14 +74,18 @@ validate_3da <- function(path, report = TRUE, directory = NULL, catch = TRUE) {
   if (!is.logical(catch) || length(catch) != 1L || is.na(catch))
     stop("catch must be TRUE or FALSE.", call. = FALSE)
   cols <- if (catch) catch_columns_3da(wb$Data, layout$width) else integer()
+  speed <- new.env(parent = emptyenv())
+  plan <- form.validation::load_named_validation_plan(
+    layout$name, file.path(root, "rules", layout$version), model = model,
+    checks = list(rule_content_CTX_DATE_02 = rule_content_CTX_DATE_02,
+                  rule_content_CTX_SPEED_01 = speed_check_3da(speed))
+  )
   if (length(cols)) {
+    # Regenerate the column checks for this width, retaining the YAML callbacks.
+    business <- Filter(function(rule) identical(rule$kind, "custom"), plan$rules)
     model <- extend_3da(model, cols)
     headers <- catch_rules_3da(wb$Data, cols, references_3da(headers = TRUE))
-    plan <- form.validation::create_validation_plan(model, rules = headers)
-  } else {
-    plan <- form.validation::load_named_validation_plan(
-      layout$name, file.path(root, "rules", layout$version), model = model
-    )
+    plan <- form.validation::create_validation_plan(model, rules = c(business, headers))
   }
   wb <- prepare_3da(wb, model, max(layout$width, cols))
   result <- form.validation::validate_workbook(
@@ -89,6 +99,8 @@ validate_3da <- function(path, report = TRUE, directory = NULL, catch = TRUE) {
     },
     source = basename(path)
   )
+  result$speed <- speed$legs
+  result$metadata$max_speed_knots <- speed$limit
   result$metadata$catch_enabled <- catch
   result$metadata$catch_columns <- cols
   if (isTRUE(report)) {
