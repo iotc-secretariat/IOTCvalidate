@@ -1,0 +1,18 @@
+body { background: #eef3f6; color: #183348; }
+main { border-top: 5px solid #006c95; padding: clamp(1rem, 2vw, 2rem); }
+h1 { color: #103b58; font-size: 1.55rem; overflow-wrap: anywhere; }
+h2, h3 { color: #164967; }
+main .author { text-align: left; background: #ebf6fa; border-left: 4px solid #00769a;
+  padding: .8rem 1rem; line-height: 1.5; font-weight: 500; }
+button[aria-selected=true] { background: #075b80; }
+th, th button { background: #eaf2f7; color: #123b54; }
+@media print { main { margin: 0; padding: 0; } }
+.controls > .iotc-pager {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+@media print { .iotc-pager { display: none !important; } }

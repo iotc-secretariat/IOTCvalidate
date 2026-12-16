@@ -1,0 +1,117 @@
+schema_version: 1.0.0
+rules_version: 1.0.0
+model:
+  id: iotc-3da-year-month
+  version: 1.0.0
+stages:
+  structure:
+    # Sheet Metadata (4 errors, 0 warnings, 0 info)
+    Metadata/sheet_present: {}
+    Metadata/sheet_position: 1
+    Metadata/sheet_minimum_row_count: 28
+    Metadata/sheet_minimum_column_count: 7
+    # Sheet Data (3 errors, 0 warnings, 0 info)
+    Data/sheet_present: {}
+    Data/sheet_position: 2
+    Data/sheet_column_count: 30
+  content:
+    # Sheet Metadata (28 errors, 0 warnings, 0 info)
+    Metadata/form_identifier/mandatory: {}
+    Metadata/form_identifier/type_string: {}
+    Metadata/form_identifier/enum: ["3DA"]
+    Metadata/form_version/mandatory: {}
+    Metadata/form_version/type_string: {}
+    Metadata/form_version/enum: ["1.0.0"]
+    Metadata/LO_full_name/type_string: {}
+    Metadata/LO_email/type_email: {}
+    Metadata/org_name/type_string: {}
+    Metadata/org_email/type_email: {}
+    Metadata/finalisation_date/mandatory: {}
+    Metadata/finalisation_date/type_date: {}
+    Metadata/submission_date/mandatory: {}
+    Metadata/submission_date/type_date: {}
+    Metadata/reporting_year/mandatory: {}
+    Metadata/reporting_year/type_integer: {}
+    Metadata/reporting_year/minimum: 1000
+    Metadata/reporting_year/maximum: 9999
+    Metadata/reporting_entity/mandatory: {}
+    Metadata/reporting_entity/type_string: {}
+    Metadata/reporting_entity/reference: {"value": {"id": "iotc-codelists/current-cpcs/CODE", "matching": "exact"}}
+    Metadata/flag_state/mandatory: {}
+    Metadata/flag_state/type_string: {}
+    Metadata/flag_state/reference: {"value": {"id": "iotc-codelists/countries/CODE", "matching": "exact"}}
+    Metadata/type_of_data/mandatory: {}
+    Metadata/type_of_data/type_string: {}
+    Metadata/type_of_data/reference: {"value": {"id": "iotc-codelists/data-types/CODE", "matching": "exact"}}
+    Metadata/comments/type_string: {}
+    # Sheet Data (70 errors, 0 warnings, 0 info)
+    Data/column_A_spacer/type_string: {}
+    Data/vessel_IOTC_number/mandatory: {}
+    Data/vessel_IOTC_number/type_string: {}
+    Data/vessel_name/mandatory: {}
+    Data/vessel_name/type_string: {}
+    Data/year/mandatory: {}
+    Data/year/type_integer: {}
+    Data/year/minimum: 1000
+    Data/year/maximum: 9999
+    Data/month/mandatory: {}
+    Data/month/type_integer: {}
+    Data/month/minimum: 1
+    Data/month/maximum: 12
+    Data/day_of_month/mandatory: {}
+    Data/day_of_month/type_integer: {}
+    Data/day_of_month/minimum: 1
+    Data/day_of_month/maximum: 31
+    Data/utc_time/mandatory: {}
+    Data/utc_time/type_string: {}
+    Data/utc_time/pattern: "^([01]?[0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?$"
+    Data/latitude/mandatory: {}
+    Data/latitude/type_latitude: {}
+    Data/longitude/mandatory: {}
+    Data/longitude/type_longitude: {}
+    Data/buoy_present/mandatory: {}
+    Data/buoy_present/type_string: {}
+    Data/buoy_present/enum: ["Yes", "No", "yes", "no", "y", "n", "true", "false", "True", "False", "t", "f", "1", "0", "FALSE", "TRUE"]
+    Data/buoy_id/type_string: {}
+    Data/buoy_position/mandatory: {}
+    Data/buoy_position/type_string: {}
+    Data/buoy_position/enum: ["Yes", "No", "yes", "no", "y", "n", "true", "false", "True", "False", "t", "f", "1", "0", "FALSE", "TRUE"]
+    Data/buoy_activity/type_string: {}
+    Data/buoy_activity/reference: {"value": {"id": "iotc-codelists/buoy-activity-types/CODE", "matching": "exact"}}
+    Data/df_id/type_string: {}
+    Data/df_type/type_string: {}
+    Data/df_type/reference: {"value": {"id": "iotc-codelists/dfob-types/CODE", "matching": "exact"}}
+    Data/df_activity/type_string: {}
+    Data/df_activity/reference: {"value": {"id": "iotc-codelists/dfob-activity-types/CODE", "matching": "exact"}}
+    Data/df_raft_plastic/type_string: {}
+    Data/df_raft_plastic/enum: ["Yes", "No", "yes", "no", "y", "n", "true", "false", "True", "False", "t", "f", "1", "0", "FALSE", "TRUE"]
+    Data/df_raft_metal/type_string: {}
+    Data/df_raft_metal/enum: ["Yes", "No", "yes", "no", "y", "n", "true", "false", "True", "False", "t", "f", "1", "0", "FALSE", "TRUE"]
+    Data/df_raft_length/type_number: {}
+    Data/df_raft_length/minimum: 100
+    Data/df_raft_length/maximum: 2000
+    Data/df_raft_width/type_number: {}
+    Data/df_raft_width/minimum: 100
+    Data/df_raft_width/maximum: 2000
+    Data/df_raft_height/type_number: {}
+    Data/df_raft_height/minimum: 100
+    Data/df_raft_height/maximum: 2000
+    Data/df_raft_mesh/type_string: {}
+    Data/df_raft_mesh/enum: ["Yes", "No", "yes", "no", "y", "n", "true", "false", "True", "False", "t", "f", "1", "0", "FALSE", "TRUE"]
+    Data/df_raft_meshsize/type_number: {}
+    Data/df_tail_plastic/type_string: {}
+    Data/df_tail_plastic/enum: ["Yes", "No", "yes", "no", "y", "n", "true", "false", "True", "False", "t", "f", "1", "0", "FALSE", "TRUE"]
+    Data/df_tail_metal/type_string: {}
+    Data/df_tail_metal/enum: ["Yes", "No", "yes", "no", "y", "n", "true", "false", "True", "False", "t", "f", "1", "0", "FALSE", "TRUE"]
+    Data/df_tail_length/type_number: {}
+    Data/df_tail_length/minimum: 100
+    Data/df_tail_length/maximum: 2000
+    Data/df_tail_width/type_number: {}
+    Data/df_tail_width/minimum: 100
+    Data/df_tail_width/maximum: 2000
+    Data/df_tail_height/type_number: {}
+    Data/df_tail_height/minimum: 100
+    Data/df_tail_height/maximum: 2000
+    Data/df_tail_mesh/type_string: {}
+    Data/df_tail_mesh/enum: ["Yes", "No", "yes", "no", "y", "n", "true", "false", "True", "False", "t", "f", "1", "0", "FALSE", "TRUE"]
+    Data/df_tail_meshsize/type_number: {}

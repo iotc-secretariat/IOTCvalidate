@@ -1,0 +1,109 @@
+schema_version: 1.0.0
+rules_version: 1.0.0
+model:
+  id: iotc-3da
+  version: 1.1.0
+stages:
+  structure:
+    # Sheet Metadata (4 errors, 0 warnings, 0 info)
+    Metadata/sheet_present: {}
+    Metadata/sheet_position: 1
+    Metadata/sheet_minimum_row_count: 28
+    Metadata/sheet_minimum_column_count: 7
+    # Sheet Data (3 errors, 0 warnings, 0 info)
+    Data/sheet_present: {}
+    Data/sheet_position: 2
+    Data/sheet_column_count: 27
+  content:
+    # Sheet Metadata (28 errors, 0 warnings, 0 info)
+    Metadata/form_identifier/mandatory: {}
+    Metadata/form_identifier/type_string: {}
+    Metadata/form_identifier/enum: ["3DA"]
+    Metadata/form_version/mandatory: {}
+    Metadata/form_version/type_string: {}
+    Metadata/form_version/enum: ["1.1.0"]
+    Metadata/LO_full_name/type_string: {}
+    Metadata/LO_email/type_email: {}
+    Metadata/org_name/type_string: {}
+    Metadata/org_email/type_email: {}
+    Metadata/finalisation_date/mandatory: {}
+    Metadata/finalisation_date/type_date: {}
+    Metadata/submission_date/mandatory: {}
+    Metadata/submission_date/type_date: {}
+    Metadata/reporting_year/mandatory: {}
+    Metadata/reporting_year/type_integer: {}
+    Metadata/reporting_year/minimum: 1000
+    Metadata/reporting_year/maximum: 9999
+    Metadata/reporting_entity/mandatory: {}
+    Metadata/reporting_entity/type_string: {}
+    Metadata/reporting_entity/reference: {"value": {"id": "iotc-codelists/current-cpcs/CODE", "matching": "exact"}}
+    Metadata/flag_state/mandatory: {}
+    Metadata/flag_state/type_string: {}
+    Metadata/flag_state/reference: {"value": {"id": "iotc-codelists/countries/NAME_EN", "matching": "exact"}}
+    Metadata/type_of_data/mandatory: {}
+    Metadata/type_of_data/type_string: {}
+    Metadata/type_of_data/reference: {"value": {"id": "iotc-codelists/data-types/CODE", "matching": "exact"}}
+    Metadata/comments/type_string: {}
+    # Sheet Data (62 errors, 0 warnings, 0 info)
+    Data/column_A_spacer/type_string: {}
+    Data/vessel_IOTC_number/mandatory: {}
+    Data/vessel_IOTC_number/type_string: {}
+    Data/vessel_name/mandatory: {}
+    Data/vessel_name/type_string: {}
+    Data/vessel_type/mandatory: {}
+    Data/vessel_type/type_string: {}
+    Data/vessel_type/reference: {"value": {"id": "iotc-codelists/vessel-types/CODE", "matching": "exact"}}
+    Data/day_of_month/mandatory: {}
+    Data/day_of_month/type_integer: {}
+    Data/day_of_month/minimum: 1
+    Data/day_of_month/maximum: 31
+    Data/date_time/mandatory: {}
+    Data/date_time/type_datetime: {}
+    Data/latitude/mandatory: {}
+    Data/latitude/type_latitude: {}
+    Data/longitude/mandatory: {}
+    Data/longitude/type_longitude: {}
+    Data/buoy_present/mandatory: {}
+    Data/buoy_present/type_string: {}
+    Data/buoy_present/reference: {"value": {"id": "iotc-codelists/logical-responses-3da/CODE", "matching": "exact"}}
+    Data/buoy_id/type_string: {}
+    Data/buoy_position/mandatory: {}
+    Data/buoy_position/type_string: {}
+    Data/buoy_position/reference: {"value": {"id": "iotc-codelists/logical-responses-3da/CODE", "matching": "exact"}}
+    Data/buoy_activity/type_string: {}
+    Data/buoy_activity/reference: {"value": {"id": "iotc-codelists/buoy-activity-types/CODE", "matching": "exact"}}
+    Data/df_id/type_string: {}
+    Data/df_type/type_string: {}
+    Data/df_type/reference: {"value": {"id": "iotc-codelists/dfob-types/CODE", "matching": "exact"}}
+    Data/df_activity/type_string: {}
+    Data/df_activity/reference: {"value": {"id": "iotc-codelists/dfob-activity-types/CODE", "matching": "exact"}}
+    Data/df_raft_plastic/type_string: {}
+    Data/df_raft_plastic/reference: {"value": {"id": "iotc-codelists/logical-responses-no-nav/CODE", "matching": "exact"}}
+    Data/df_raft_metal/type_string: {}
+    Data/df_raft_metal/reference: {"value": {"id": "iotc-codelists/logical-responses-no-nav/CODE", "matching": "exact"}}
+    Data/df_raft_length/type_number: {}
+    Data/df_raft_length/minimum: 100
+    Data/df_raft_length/maximum: 2000
+    Data/df_raft_width/type_number: {}
+    Data/df_raft_width/minimum: 100
+    Data/df_raft_width/maximum: 2000
+    Data/df_raft_height/type_number: {}
+    Data/df_raft_height/minimum: 100
+    Data/df_raft_height/maximum: 2000
+    Data/df_raft_mesh/type_string: {}
+    Data/df_raft_mesh/enum: ["<7cm", ">7cm", "Nap"]
+    Data/df_tail_plastic/type_string: {}
+    Data/df_tail_plastic/reference: {"value": {"id": "iotc-codelists/logical-responses-no-nav/CODE", "matching": "exact"}}
+    Data/df_tail_metal/type_string: {}
+    Data/df_tail_metal/reference: {"value": {"id": "iotc-codelists/logical-responses-no-nav/CODE", "matching": "exact"}}
+    Data/df_tail_length/type_number: {}
+    Data/df_tail_length/minimum: 100
+    Data/df_tail_length/maximum: 2000
+    Data/df_tail_width/type_number: {}
+    Data/df_tail_width/minimum: 100
+    Data/df_tail_width/maximum: 2000
+    Data/df_tail_height/type_number: {}
+    Data/df_tail_height/minimum: 100
+    Data/df_tail_height/maximum: 2000
+    Data/df_tail_mesh/type_string: {}
+    Data/df_tail_mesh/enum: ["<7cm", ">7cm", "Nap"]

@@ -1,0 +1,25 @@
+schema_version: "1.0.0"
+
+catalogues:
+  iotc-codelists:
+    label: IOTC reference lists
+    tables:
+      current-cpcs:
+        CODE: {}
+      countries:
+        CODE: {}
+        NAME_EN: {}
+      data-types:
+        CODE: {}
+      vessel-types:
+        CODE: {}
+      logical-responses-3da:
+        CODE: {}
+      buoy-activity-types:
+        CODE: {}
+      dfob-types:
+        CODE: {}
+      dfob-activity-types:
+        CODE: {}
+      logical-responses-no-nav:
+        CODE: {}

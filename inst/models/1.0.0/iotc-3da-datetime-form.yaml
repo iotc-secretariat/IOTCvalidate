@@ -1,0 +1,93 @@
+schema_version: "1.0.0"
+form:
+  id: iotc-3da-datetime
+  version: "1.0.0"
+  kind: workbook
+sheets:
+  Metadata:
+    layout:
+      kind: cells
+    fields:
+      form_identifier: {type: string, location: D4, mandatory: true, enum: ["3DA"]}
+      form_version: {type: string, location: G4, mandatory: true, enum: ["1.0.0"]}
+      LO_full_name: {type: string, location: D9}
+      LO_email: {type: email, location: D10}
+      org_name: {type: string, location: G9}
+      org_email: {type: email, location: G10}
+      finalisation_date: {type: date, location: D12, mandatory: true}
+      submission_date: {type: date, location: D13, mandatory: true}
+      reporting_year: {type: integer, location: D18, mandatory: true, minimum: 1000, maximum: 9999}
+      reporting_entity:
+        type: string
+        location: D19
+        mandatory: true
+        reference: {catalogue: iotc-codelists, table: current-cpcs, lookup: CODE}
+      flag_state:
+        type: string
+        location: D20
+        mandatory: true
+        reference: {catalogue: iotc-codelists, table: countries, lookup: CODE}
+      type_of_data:
+        type: string
+        location: D25
+        mandatory: true
+        reference: {catalogue: iotc-codelists, table: data-types, lookup: CODE}
+      comments: {type: string, location: D28}
+
+  Data:
+    layout:
+      kind: table
+      start_row: 8
+    fields:
+      # The physical data table starts in column B. This optional field models
+      # the blank column A so the model's ordered fields retain Excel positions.
+      column_A_spacer: {type: string}
+      vessel_IOTC_number: {type: string, mandatory: true}
+      vessel_name: {type: string, mandatory: true}
+      vessel_type:
+        type: string
+        mandatory: true
+        reference: {catalogue: iotc-codelists, table: vessel-types, lookup: CODE}
+      day_of_month: {type: integer, mandatory: true, minimum: 1, maximum: 31}
+      date_time: {type: datetime, mandatory: true}
+      latitude: {type: latitude, mandatory: true}
+      longitude: {type: longitude, mandatory: true}
+      buoy_present:
+        type: string
+        mandatory: true
+        reference: {catalogue: iotc-codelists, table: logical-responses-3da, lookup: CODE}
+      buoy_id: {type: string}
+      buoy_position:
+        type: string
+        mandatory: true
+        reference: {catalogue: iotc-codelists, table: logical-responses-3da, lookup: CODE}
+      buoy_activity:
+        type: string
+        reference: {catalogue: iotc-codelists, table: buoy-activity-types, lookup: CODE}
+      df_id: {type: string}
+      df_type:
+        type: string
+        reference: {catalogue: iotc-codelists, table: dfob-types, lookup: CODE}
+      df_activity:
+        type: string
+        reference: {catalogue: iotc-codelists, table: dfob-activity-types, lookup: CODE}
+      df_raft_plastic:
+        type: string
+        reference: {catalogue: iotc-codelists, table: logical-responses-no-nav, lookup: CODE}
+      df_raft_metal:
+        type: string
+        reference: {catalogue: iotc-codelists, table: logical-responses-no-nav, lookup: CODE}
+      df_raft_length: {type: number, minimum: 100, maximum: 2000}
+      df_raft_width: {type: number, minimum: 100, maximum: 2000}
+      df_raft_height: {type: number, minimum: 100, maximum: 2000}
+      df_raft_mesh: {type: string, enum: ["<7cm", ">7cm", "Nap"]}
+      df_tail_plastic:
+        type: string
+        reference: {catalogue: iotc-codelists, table: logical-responses-no-nav, lookup: CODE}
+      df_tail_metal:
+        type: string
+        reference: {catalogue: iotc-codelists, table: logical-responses-no-nav, lookup: CODE}
+      df_tail_length: {type: number, minimum: 100, maximum: 2000}
+      df_tail_width: {type: number, minimum: 100, maximum: 2000}
+      df_tail_height: {type: number, minimum: 100, maximum: 2000}
+      df_tail_mesh: {type: string, enum: ["<7cm", ">7cm", "Nap"]}
