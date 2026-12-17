@@ -1,0 +1,53 @@
+## Review the findings
+
+R prints the report location. Each run creates a separate folder under
+`output` beside the workbook, so you can compare successive reports.
+
+* Open **index.html** to review errors and warnings offline. Start with
+  errors. Check warnings against the source records before changing a value.
+* Open **corrections.csv** in Excel to filter findings by sheet, severity
+  or rule. The `cell` column points to the original workbook. For example,
+  `Data!F23` means column F, row 23 on the Data sheet. Read the `message`
+  alongside the reported `value`. If the address is blank, use `sheet`
+  and `field_label` to locate the issue.
+
+For example, if the implied vessel speed is excessive, check the vessel
+identifier, date, time and coordinates for **both** observations. An error
+in either record could explain the discrepancy.
+
+Correct and save the Excel workbook. If you kept the same filename, run
+these lines again in the same R session.
+
+```{r recheck, eval=FALSE}
+result <- validate_3da(path)
+browseURL(result$report_path)
+```
+
+## Choose a report folder
+
+Supply the exact folder for this run. Relative paths start from R's
+working directory (`getwd()`).
+
+```{r directory, eval=FALSE}
+result <- validate_3da(path, directory = "reports/3DA/run-01")
+```
+
+The validator creates missing folders and refuses to write into a non-empty
+folder. For the next run, use a fresh name such as `run-02` or omit
+`directory`.
+
+## Optional checks and output
+
+For a preliminary review of the fixed fields, exclude catch headers and
+quantities. Leave catch checks enabled for the final review.
+
+```{r fixed, eval=FALSE}
+fixed_fields <- validate_3da(path, catch = FALSE)
+```
+
+To run all checks and keep the result in R without writing report files,
+turn off reporting.
+
+```{r memory, eval=FALSE}
+result <- validate_3da(path, report = FALSE)
+```

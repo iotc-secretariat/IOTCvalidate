@@ -25,6 +25,10 @@ Imports:
     sf,
     stats,
     utils
+Suggests:
+    knitr,
+    rmarkdown
+VignetteBuilder: knitr
 Remotes:
     ultreia-io/form.model@0.14.0,
     ultreia-io/form.validation@0.14.0,
