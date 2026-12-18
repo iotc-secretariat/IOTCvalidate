@@ -1,4 +1,5 @@
-# Run with the package loaded. Only synthetic workbooks are used.
+library(IOTCvalidate)
+# All six physical layouts, with and without catch validation.
 options(openxlsx2.no_utils_zip = TRUE, openxlsx2.no_bsdtar = TRUE)
 vessel <- c("Vessel IOTC number", "Vessel name")
 prefix <- list(
@@ -65,6 +66,9 @@ for (variant in names(prefix)) {
   put_event("Longitude", c(1, 0, 2))
   put_event("Day of month", c(8, 8, 8))
   if (variant == "year-month") {
+    # F9, F11 and F12 are impossible. F8 is leap day and D10 is malformed.
+    wb$add_data("Data", c(2, 2, 2, 4, 2), dims = "E8")
+    wb$add_data("Data", c(29, 29, 31, 31, 31), dims = "F8")
     put_event("Year", rep(2024, 3))
     put_event("Month", rep(2, 3))
   }
@@ -90,6 +94,14 @@ for (variant in names(prefix)) {
               is.na(result$speed$speed_knots[2]),
               sum(result$findings$rule_id == "Data/CTX_SPEED_01") == 2,
               file.exists(file.path(dirname(result$report_path), "speed.html")))
+    if (variant == "year-month") {
+      dates <- subset(result$findings, rule_id == "Data/CTX_CALENDAR_01")
+      stopifnot(identical(as.integer(dates$row), c(9L, 11L, 12L)),
+                all(dates$column == 6L), all(dates$severity == "error"))
+    }
+    pos <- subset(result$findings, rule_id == "Data/CTX_POS_02")
+    stopifnot(identical(as.integer(pos$row), 13:15), all(pos$severity == "error"),
+              all(pos$column == match("Latitude", header) + 1L))
     check <- result$execution$rule_id == "Data/CTX_DATE_02"
     findings <- subset(result$findings, rule_id == "Data/CTX_DATE_02")
     stopifnot(sum(check) == 1, result$execution$status[check] == "completed",
@@ -107,3 +119,10 @@ for (variant in names(prefix)) {
             all(addresses(53L) %in% fixes$cell))
   cat(variant, "OK\n")
 }
+
+# Open water, Atlantic, outer limits, southern step and inland Madagascar.
+inside <- getFromNamespace("inside_iotc", "IOTCvalidate")
+stopifnot(identical(inside(
+  c(55, 0, 20, 19.99, 40, 40, 90, 90, 90, 150, 151, 47, 80),
+  c(-5, 0, -40, -40, -45, -45.01, -50, -55, -55.01, -45, -45, -20, -50)),
+  c(TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, TRUE, FALSE, TRUE, FALSE, FALSE, TRUE)))

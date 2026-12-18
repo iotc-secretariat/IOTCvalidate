@@ -37,3 +37,28 @@ rule_content_CTX_DATE_02 <- function(inputs, context, settings) {
     column = field$column, value = field$original[bad], expected = list(expected)
   )
 }
+
+# Check the three event cells independently of the reporting year in Metadata.
+rule_content_CTX_CALENDAR_01 <- function(inputs, context, settings) {
+  day <- inputs$day
+  rows <- day$rows[day$eligible]
+  if (!length(rows)) return(NULL)
+  aligned <- function(field) field$values[match(rows, field$rows[field$eligible])]
+  year <- aligned(inputs$year)
+  month <- aligned(inputs$month)
+  ok <- year %in% 1000:9999 & month %in% 1:12 & day$values %in% 1:31
+  if (!any(ok)) return(NULL)
+  year <- year[ok]
+  month <- month[ok]
+  leap <- year %% 4 == 0 & (year %% 100 != 0 | year %% 400 == 0)
+  days <- c(31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)[month] +
+    (month == 2 & leap)
+  bad <- day$values[ok] > days
+  if (!any(bad)) return(NULL)
+  i <- day$eligible[ok][bad]
+  form.validation::create_validation_findings(
+    sprintf("%04d-%02d has only %d days.", year[bad], month[bad], days[bad]),
+    row = day$rows[i], sheet = day$sheet, field = day$field, column = day$column,
+    value = day$original[i], expected = as.list(paste0("1-", days[bad]))
+  )
+}

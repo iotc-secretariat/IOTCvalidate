@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Position map | IOTC Form 3DA</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1500px;padding:2vw;font:16px/1.45 Calibri,Arial,sans-serif;color:#143248;background:#f4f7fa}
+a{color:#086997}h1{font-size:1.7rem;margin:.5em 0}header,nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+nav{margin-left:auto}button,input{font:inherit;accent-color:#176e9d}button{border:1px solid #9db9cb;color:inherit;background:white;padding:4px 12px;border-radius:4px;cursor:pointer}
+canvas{width:100%;height:auto;aspect-ratio:12/7;display:block;border:1px solid #93adbb;cursor:crosshair;touch-action:none;margin:12px 0 6px;background:#edf5f8}
+#info{display:block;min-height:2em;font-variant-numeric:tabular-nums;font-weight:600}
+#blue{color:#006495}#red{color:#bf222c}p{margin:.4em 0}
+@media(prefers-color-scheme:dark){body{color:#e1edf4;background:#171a1c}button{background:#21292f}a,#blue{color:#66cfff}#red{color:#ff8686}}
+</style>
+<a href="../index.html">&larr; Form 3DA report</a>
+<h1>Position map</h1>
+<header><strong id="blue"></strong><strong id="red"></strong>
+<nav><label><input type="checkbox" id="only"> Outside only</label>
+<button id="minus" aria-label="Zoom out">&minus;</button><button id="plus" aria-label="Zoom in">+</button>
+<button id="fit">Fit positions</button><button id="reset">Overview</button></nav></header>
+<canvas aria-label="IOTC marine area and reported positions"></canvas>
+<output id="info">Point to a marker to see its Data sheet row and coordinates.</output>
+<p>The shaded blue region is the IOTC marine area. Red crosses include positions on land and outside the boundary. Only usable coordinate pairs are plotted.</p>
+<p>Overview covers 30&deg;E to 150&deg;W, 45&deg;N to 60&deg;S. Use Fit positions to include observations beyond this view. Coastlines from Natural Earth (via R maps).</p>
+<p>Scroll to zoom and drag to pan. Click a marker to keep its details visible. Repeated positions can overlap.</p>
+<script>
+<!-- data -->
+const el=id=>document.getElementById(id),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const only=el('only'),info=el('info'),hint=info.textContent;
+const inside=points.filter(p=>p[3]),outside=points.filter(p=>!p[3]);
+el('blue').textContent='\u25cf '+inside.length.toLocaleString('en-GB')+' inside';
+el('red').textContent='\u2715 '+outside.length.toLocaleString('en-GB')+' outside';
+only.disabled=!outside.length;
+function shape(parts){
+ const path=new Path2D();
+ for(const ring of parts){
+  path.moveTo(...ring[0]);
+  for(let i=1;i<ring.length;i++)path.lineTo(...ring[i]);
+  path.closePath();
+ }
+ return path;
+}
+const area=shape(rings),coast=shape(land);
+let w,h,k,cx,cy,drag,locked=false;
+const east=x=>x < -60 ? x+360 : x;
+const X=x=>w/2+(x-cx)*k,Y=y=>h/2-(y-cy)*k;
+function fit(all){
+ if(all){cx=120;cy=-7.5;k=w/180;draw();return}
+ let l=Infinity,r=-Infinity,b=90,t=-90;
+ for(const [,lon,y] of only.checked?outside:points){
+  const x=east(lon);
+  l=Math.min(x,l);r=Math.max(x,r);b=Math.min(y,b);t=Math.max(y,t);
+ }
+ cx=(l+r)/2;cy=(b+t)/2;k=Math.min((w-65)/Math.max(.05,r-l),(h-55)/Math.max(.05,t-b),5000);
+ draw();
+}
+function draw(){
+ ctx.clearRect(0,0,w,h);
+ for(const shift of [-360,0,360]){
+  ctx.save();ctx.translate(X(shift),Y(0));ctx.scale(k,-k);
+  ctx.fillStyle='#d5d4c6';ctx.fill(coast);
+  ctx.strokeStyle='#939e99';ctx.lineWidth=.55/k;ctx.stroke(coast);
+  ctx.fillStyle='#c6e5f0';ctx.fill(area,'evenodd');ctx.strokeStyle='#478699';ctx.lineWidth=.9/k;ctx.stroke(area);ctx.restore();
+ }
+ const step=[.01,.02,.05,.1,.2,.5,1,2,5,10,15,30,60,90].find(n=>n*k>65)||90;
+ ctx.font='12px Arial';ctx.fillStyle='#344f61';ctx.strokeStyle='#567b902e';ctx.lineWidth=1;
+ for(let i=Math.ceil((cx-w/(2*k))/step);i<=(cx+w/(2*k))/step;i++){
+  const x=X(i*step),n=+((((i*step+180)%360+360)%360)-180).toFixed(2);
+  ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();
+  ctx.fillText(Math.abs(n)+'\u00b0'+(Math.abs(n)===180?'':n<0?'W':n?'E':''),Math.min(w-40,x+3),15);
+ }
+ for(let i=Math.ceil(Math.max(-90,cy-h/(2*k))/step);i<=Math.min(90,cy+h/(2*k))/step;i++){
+  const n=+(i*step).toFixed(2),y=Y(n);
+  if(y>20){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();ctx.fillText(Math.abs(n)+'\u00b0'+(n<0?'S':n?'N':''),5,y-3)}
+ }
+ ctx.fillStyle='#006b9ecc';
+ if(!only.checked)for(const [,lon,lat] of inside){ctx.beginPath();ctx.arc(X(east(lon)),Y(lat),2.6,0,2*Math.PI);ctx.fill()}
+ ctx.strokeStyle='#d21e2b';ctx.lineWidth=2.3;
+ for(const [,lon,lat] of outside){let x=X(east(lon)),y=Y(lat);ctx.beginPath();ctx.moveTo(x-3,y-3);ctx.lineTo(x+3,y+3);ctx.moveTo(x-3,y+3);ctx.lineTo(x+3,y-3);ctx.stroke()}
+}
+function zoom(f,x=w/2,y=h/2){
+ const next=Math.max(.5,Math.min(5000,k*f));
+ cx+=(x-w/2)*(1/k-1/next);cy-=(y-h/2)*(1/k-1/next);k=next;draw();
+}
+function inspect(e){
+ let best=100,match;
+ for(const p of only.checked?outside:points){
+  const d=(X(east(p[1]))-e.offsetX)**2+(Y(p[2])-e.offsetY)**2;
+  if(d<best){best=d;match=p}
+ }
+ if(!match){info.textContent=hint;return false}
+ const [,x,y,ok]=match;
+ const ids=points.filter(p=>p[1]===x&&p[2]===y).map(p=>p[0]);
+ info.textContent=(ok?'Inside':'Outside')+' | Latitude '+y+' | Longitude '+x+' | Data '+(ids.length===1?'row ':'rows ')+ids.join(', ');
+ return true;
+}
+canvas.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.35:1/1.35,e.offsetX,e.offsetY)};
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.offsetX,e.offsetY,cx,cy]};
+canvas.onpointermove=e=>{
+ if(!drag){if(!locked)inspect(e);return}
+ cx=drag[2]-(e.offsetX-drag[0])/k;cy=drag[3]+(e.offsetY-drag[1])/k;draw();
+};
+canvas.onpointerup=e=>{if(drag&&Math.hypot(e.offsetX-drag[0],e.offsetY-drag[1])<4)locked=inspect(e);drag=null};
+canvas.onpointercancel=()=>drag=null;
+only.onchange=()=>{locked=false;info.textContent=hint;draw()};
+el('plus').onclick=()=>zoom(1.6);el('minus').onclick=()=>zoom(1/1.6);
+el('fit').onclick=()=>fit(false);el('reset').onclick=()=>fit(true);
+function resize(){w=canvas.clientWidth;h=w*7/12;const ratio=window.devicePixelRatio||1;
+ canvas.width=w*ratio;canvas.height=h*ratio;ctx.scale(ratio,ratio);fit(true)}
+window.onresize=resize;resize();
+</script></html>

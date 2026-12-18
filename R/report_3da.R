@@ -86,7 +86,8 @@ write_3da_report <- function(result, directory) {
     author = scope,
     stylesheet = file.path(root, "report", "3da.css"), standalone = TRUE
   )
-  evidence <- write_speed_3da(result, directory, root)
+  evidence <- c(write_speed_3da(result, directory, root),
+                write_positions_3da(result, directory, root))
   add_report_pager(path, file.path(root, "report", "pagination.js"), evidence)
   fixes <- details[details$kind == "validation" &
                    details$severity %in% c("error", "warning"), , drop = FALSE]
@@ -118,7 +119,11 @@ add_report_pager <- function(path, script, evidence) {
   }
   code <- paste(c(evidence, "<script>", js,
     "const speed = document.getElementById('speed-link');",
-    "if (speed) document.querySelector('#report-overview')?.append(speed);",
+    "if (speed) {",
+    "  (document.querySelector('#report-overview .evidence-report-links') || document.querySelector('#report-overview'))?.append(speed);",
+    "}",
+    "const mapRow = document.getElementById('position-links');",
+    "if (mapRow) document.querySelector('#report-overview')?.append(mapRow);",
     "</script>", ""), collapse = "\n")
   seek(con, offset + pos - 1L, rw = "write")
   writeBin(c(charToRaw(code), tail_bytes[pos:length(tail_bytes)]), con)

@@ -5,6 +5,12 @@ model:
   version: 1.0.0
 stages:
   content:
+    Data/CTX_POS_02:
+      severity: error
+      description: Check positions against the IOTC marine area of competence.
+      inputs:
+        latitude: Data.latitude
+        longitude: Data.longitude
     Data/CTX_DATE_02:
       severity: error
       description: Check event dates against the reporting period in Metadata.
@@ -23,3 +29,10 @@ stages:
         month: Data.month
         day: Data.day_of_month
         time: Data.utc_time
+    Data/CTX_CALENDAR_01:
+      severity: error
+      description: Check that the event year, month and day form a valid calendar date.
+      inputs:
+        year: Data.year
+        month: Data.month
+        day: Data.day_of_month

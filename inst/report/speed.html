@@ -19,16 +19,14 @@ tr:nth-child(even){background:#f6f9fb}tr.error td{background:#fff0ed;color:#8b26
 <p>Distance between consecutive usable positions of the same vessel, divided by elapsed UTC hours.
 Check both rows of a flagged leg. Equal timestamps have no calculated speed.</p>
 <nav><input id="search" type="search" aria-label="Search legs" placeholder="Vessel or row">
-<label><input type="checkbox" id="errors"> Errors only</label>
-<a href="speed.csv" download>Download all legs (CSV)</a></nav>
+<a href="speed.csv" download>Download errors (CSV)</a></nav>
 <section><table><thead><tr><th>Vessel</th><th>From row</th><th>To row</th>
 <th>From UTC</th><th>To UTC</th><th>NM</th><th>Hours</th><th>Knots</th><th>Status</th>
 </tr></thead><tbody></tbody></table></section>
 <script>
 <!-- legs -->
 const body = document.querySelector('tbody'), search = document.querySelector('#search');
-const errors = document.querySelector('#errors'), size = 50, pagers = [];
-const flagged = r => ['Over limit','Time conflict'].includes(r[8]);
+const size = 50, pagers = [];
 let page = 0;
 for (const above of [true,false]) {
   const n = document.createElement('footer');
@@ -41,19 +39,19 @@ for (const above of [true,false]) {
 }
 function render() {
   const q=search.value.trim().toLowerCase();
-  const rows=legs.filter(r=>(!errors.checked||flagged(r))&&(!q||r[0].toLowerCase().includes(q)||r[1]==q||r[2]==q));
+  const rows=legs.filter(r=>(!q||r[0].toLowerCase().includes(q)||r[1]==q||r[2]==q));
   body.replaceChildren();
   const start=page*size, end=Math.min(start+size,rows.length);
   for(const r of rows.slice(start,end)){
     const tr=body.insertRow();
-    if(flagged(r)) tr.className='error';
+    tr.className='error';
     r.forEach((v,i)=>tr.insertCell().textContent=v==null?'--':i>=5&&i<=7?v.toFixed(3):v);
   }
   for(const p of pagers){
     p.prev.disabled=!page;p.next.disabled=end>=rows.length;
-    p.label.textContent=rows.length?(start+1)+' - '+end+' of '+rows.length:'No matching legs';
+    p.label.textContent=rows.length?(start+1)+' - '+end+' of '+rows.length:(legs.length?'No matching errors':'No vessel speed errors');
   }
 }
-search.oninput=errors.onchange=()=>{page=0;render()};
+search.oninput=()=>{page=0;render()};
 render();
 </script></html>

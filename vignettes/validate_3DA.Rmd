@@ -1,3 +1,35 @@
+---
+title: "Validating Form 3DA"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Validating Form 3DA}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+Use `IOTCvalidate` to check a completed Form 3DA workbook before submitting
+data on activities on drifting floating objects to the IOTC Secretariat.
+The validator reads the original Excel workbook and leaves it unchanged.
+
+## Check a workbook
+
+With the package installed, run these lines in R. Select your saved workbook
+when prompted. The last line opens the report in your browser.
+
+```{r validate, eval=FALSE}
+library(IOTCvalidate)
+
+path <- file.choose()
+result <- validate_3da(path)
+browseURL(result$report_path)
+```
+
+The package supplies the reference code lists and checks the metadata,
+activity records, catch headers and quantities. It recognises supported
+layouts of versions 1.0.0 and 1.1.0. If the layout is unrecognised, check
+the form identifier and version in `Metadata!D4` and `Metadata!G4`, then
+compare row 7 of `Data` with the original template.
+
 ## Review the findings
 
 R prints the report location. Each run creates a separate folder under

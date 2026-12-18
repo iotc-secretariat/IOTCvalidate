@@ -47,6 +47,17 @@ prepare_3da <- function(wb, model, width) {
   wb
 }
 
+# Only Data body cells use the literal NA marker. Explicit codes take priority.
+na_strings_3da <- function(field, references) {
+  if (field$sheet != "Data" || "NA" %in% field$enum) return(character())
+  ref <- field$reference
+  if (!is.null(ref)) {
+    key <- paste(ref$catalogue, ref$table, ref$lookup, sep = "/")
+    if ("NA" %in% references[[key]]$values) return(character())
+  }
+  "NA"
+}
+
 #' Validate Form 3DA versions 1.0.0 and 1.1.0
 #'
 #' Checks Metadata and the fixed Data columns selected from row 7. Catch
@@ -74,11 +85,14 @@ validate_3da <- function(path, report = TRUE, directory = NULL, catch = TRUE) {
   if (!is.logical(catch) || length(catch) != 1L || is.na(catch))
     stop("catch must be TRUE or FALSE.", call. = FALSE)
   cols <- if (catch) catch_columns_3da(wb$Data, layout$width) else integer()
-  speed <- new.env(parent = emptyenv())
+  evidence <- new.env(parent = emptyenv())
   plan <- form.validation::load_named_validation_plan(
     layout$name, file.path(root, "rules", layout$version), model = model,
     checks = list(rule_content_CTX_DATE_02 = rule_content_CTX_DATE_02,
-                  rule_content_CTX_SPEED_01 = speed_check_3da(speed))
+                  rule_content_CTX_CALENDAR_01 = rule_content_CTX_CALENDAR_01,
+                  rule_content_CTX_POS_02 = function(inputs, context, settings)
+                    rule_content_CTX_POS_02(inputs, context, settings, evidence),
+                  rule_content_CTX_SPEED_01 = speed_check_3da(evidence))
   )
   if (length(cols)) {
     # Regenerate the column checks for this width, retaining the YAML callbacks.
@@ -88,19 +102,21 @@ validate_3da <- function(path, report = TRUE, directory = NULL, catch = TRUE) {
     plan <- form.validation::create_validation_plan(model, rules = c(business, headers))
   }
   wb <- prepare_3da(wb, model, max(layout$width, cols))
+  refs <- references_3da()
   result <- form.validation::validate_workbook(
-    path, plan, references = references_3da(), reader = function(path, timed) wb,
+    path, plan, references = refs, reader = function(path, timed) wb,
     prepare_data = function(data, model) {
       form.validation::convert_form_field_values(
         data, model, na_strings = function(field) {
-          if (startsWith(field$id, "Data.catch_")) "NA" else character()
+          na_strings_3da(field, refs)
         }
       )
     },
     source = basename(path)
   )
-  result$speed <- speed$legs
-  result$metadata$max_speed_knots <- speed$limit
+  result$positions <- evidence$positions
+  result$speed <- evidence$legs
+  result$metadata$max_speed_knots <- evidence$limit
   result$metadata$catch_enabled <- catch
   result$metadata$catch_columns <- cols
   if (isTRUE(report)) {

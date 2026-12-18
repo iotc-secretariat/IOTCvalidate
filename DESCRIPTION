@@ -26,6 +26,7 @@ Imports:
     stats,
     utils
 Suggests:
+    openxlsx2,
     knitr,
     rmarkdown
 VignetteBuilder: knitr
